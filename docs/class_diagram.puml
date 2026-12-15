@@ -1,0 +1,118 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+class Role {
+  +id : int
+  +nom : RoleName
+}
+class User {
+  +id : int
+  +nom : str
+  +prenom : str
+  +email : str
+  -password_hash : str
+  +statut : UserStatus
+  +id_role : int
+}
+class Affectation {
+  +id : int
+  +idclient : int
+  +idgestionnaire : int
+  +date_affectation : datetime
+}
+class Compte {
+  +id : int
+  +numerocompte : str
+  +solde : Decimal
+  +typecompte : AccountType
+  +statut : AccountStatus
+  +dateouverture : datetime
+  +iduser : int
+}
+class Transaction {
+  +id : int
+  +type : TransactionType
+  +montant : Decimal
+  +date : datetime
+  +motif : str [0..1]
+}
+class Depot {
+  +idtransaction : int
+  +idcompte : int
+}
+class Retrait {
+  +idtransaction : int
+  +idcompte : int
+}
+class Virement {
+  +idtransaction : int
+  +idcomptesource : int
+  +idcompte_destination : int
+}
+class AuditLog <<bonus>> {
+  +id : int
+  +iduser : int
+  +action : str
+  +entite : str
+  +identite : str
+  +details : JSON
+  +date : datetime
+}
+enum RoleName {
+  CLIENT
+  GESTIONNAIRE
+  ADMIN
+}
+enum UserStatus {
+  ACTIF
+  BLOQUE
+}
+enum AccountType {
+  COURANT
+  EPARGNE
+}
+enum AccountStatus {
+  ACTIF
+  BLOQUE
+}
+enum TransactionType {
+  DEPOT
+  RETRAIT
+  VIREMENT
+}
+Role "1" -- "0..*" User : rôle
+User "1" -- "0..1" Affectation : client
+User "1" -- "0..*" Affectation : gestionnaire
+User "1" -- "0..2" Compte : propriétaire (CLIENT)
+Transaction "1" *-- "0..1" Depot
+Transaction "1" *-- "0..1" Retrait
+Transaction "1" *-- "0..1" Virement
+Compte "1" -- "0..*" Depot
+Compte "1" -- "0..*" Retrait
+Compte "1" -- "0..*" Virement : source
+Compte "1" -- "0..*" Virement : destination
+User "1" -- "0..*" AuditLog : acteur
+Role ..> RoleName
+User ..> UserStatus
+Compte ..> AccountType
+Compte ..> AccountStatus
+Transaction ..> TransactionType
+note right of Transaction
+  {xor} Exactement un détail correspondant au type.
+  Montant > 0 ; historique immuable.
+end note
+note left of Affectation
+  Un client doit avoir un gestionnaire actif.
+  0..1 représente la création avant affectation.
+  Réaffecter avant de bloquer un gestionnaire affecté.
+end note
+note bottom of Compte
+  Unique (iduser, typecompte).
+  Solde initial 0 ; jamais négatif.
+  Type et propriétaire immuables.
+  Virement : même propriétaire, comptes distincts et actifs.
+  Courant : 2 000 / opération ; 5 000 / jour.
+  Épargne : 500 / opération ; 1 000 / jour.
+end note
+@enduml
