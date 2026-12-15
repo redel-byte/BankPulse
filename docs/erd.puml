@@ -1,0 +1,95 @@
+@startuml
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+entity roles {
+  * id : integer <<PK>>
+  --
+  * nom : enum_role <<UQ>>
+}
+entity users {
+  * id : integer <<PK>>
+  --
+  * nom : varchar(100)
+  * prenom : varchar(100)
+  * email : varchar(255) <<UQ>>
+  * password_hash : varchar(255)
+  * statut : enum_statut_user
+  * id_role : integer <<FK>>
+}
+entity affectations {
+  * id : integer <<PK>>
+  --
+  * idclient : integer <<FK, UQ>>
+  * idgestionnaire : integer <<FK>>
+  * date_affectation : timestamptz
+}
+entity comptes {
+  * id : integer <<PK>>
+  --
+  * numerocompte : varchar(34) <<UQ>>
+  * solde : numeric(18,2) = 0
+  * typecompte : enum_type_compte
+  * statut : enum_statut_compte
+  * dateouverture : timestamptz
+  * iduser : integer <<FK>>
+  --
+  UNIQUE (iduser, typecompte)
+  CHECK (solde >= 0)
+}
+entity transactions {
+  * id : integer <<PK>>
+  --
+  * type : enum_type_transaction
+  * montant : numeric(18,2)
+  * date : timestamptz
+    motif : text
+  --
+  CHECK (montant > 0)
+}
+entity depots {
+  * idtransaction : integer <<PK, FK>>
+  --
+  * idcompte : integer <<FK>>
+}
+entity retraits {
+  * idtransaction : integer <<PK, FK>>
+  --
+  * idcompte : integer <<FK>>
+}
+entity virements {
+  * idtransaction : integer <<PK, FK>>
+  --
+  * idcomptesource : integer <<FK>>
+  * idcompte_destination : integer <<FK>>
+  --
+  CHECK (idcomptesource != idcompte_destination)
+}
+entity audit_logs <<bonus>> {
+  * id : integer <<PK>>
+  --
+  * iduser : integer <<FK>>
+  * action : varchar
+  * entite : varchar
+  * identite : varchar
+    details : jsonb
+  * date : timestamptz
+}
+roles ||--o{ users
+users ||--o| affectations : client
+users ||--o{ affectations : gestionnaire
+users ||--o{ comptes : propriétaire
+transactions ||--o| depots
+transactions ||--o| retraits
+transactions ||--o| virements
+comptes ||--o{ depots
+comptes ||--o{ retraits
+comptes ||--o{ virements : source
+comptes ||--o{ virements : destination
+users ||--o{ audit_logs
+note bottom of transactions
+  Exactement un détail conforme au type :
+  service transactionnel + contrainte différée si nécessaire.
+  Index : date, type ; FK indexées pour historiques et plafonds.
+end note
+@enduml

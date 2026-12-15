@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+actor Client as C
+actor Gestionnaire as G
+actor Administrateur as A
+rectangle "BankPulse — Digital Banking Management System" {
+  usecase "S'authentifier" as Auth
+  package "Espace client" {
+    usecase "Consulter mes comptes\net soldes" as C1
+    usecase "Effectuer un dépôt" as C2
+    usecase "Effectuer un retrait" as C3
+    usecase "Effectuer un virement\ncourant ↔ épargne" as C4
+    usecase "Consulter et filtrer\nmes transactions" as C5
+    usecase "Vérifier droits, état,\nmontant et solde si nécessaire" as V
+    usecase "Vérifier plafonds\npar retrait et par jour" as P
+  }
+  package "Espace gestionnaire" {
+    usecase "Consulter et rechercher\nmes clients affectés" as G1
+    usecase "Modifier les informations\nde mes clients" as G2
+    usecase "Créer un compte" as G3
+    usecase "Bloquer / débloquer\nun compte" as G4
+    usecase "Consulter et rechercher les comptes\net transactions de mes clients" as G5
+  }
+  package "Administration" {
+    usecase "Créer clients et gestionnaires" as A1
+    usecase "Affecter / réaffecter un client" as A2
+    usecase "Bloquer / débloquer un utilisateur" as A3
+    usecase "Consulter, rechercher et filtrer\nutilisateurs, comptes et transactions" as A4
+  }
+}
+C -- Auth
+G -- Auth
+A -- Auth
+C -- C1
+C -- C2
+C -- C3
+C -- C4
+C -- C5
+G -- G1
+G -- G2
+G -- G3
+G -- G4
+G -- G5
+A -- A1
+A -- A2
+A -- A3
+A -- A4
+C2 ..> V : <<include>>
+C3 ..> V : <<include>>
+C4 ..> V : <<include>>
+C3 ..> P : <<include>>
+note bottom of Auth
+  Authentification et autorisation requises
+  pour toutes les opérations métier.
+  Pagination sur les listes.
+end note
+@enduml
