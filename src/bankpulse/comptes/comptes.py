@@ -14,7 +14,7 @@ class Status(str, Enum):
     BLOQUE = "bloque"
 
 class Comptes(Base):
-    __tablename__ = "compte"
+    __tablename__ = "comptes"
 
     __table_args__ = UniqueConstraint("iduser", name="uq_user"),CheckConstraint("sold >=0", name="ck_sold_positif")
 
@@ -26,4 +26,4 @@ class Comptes(Base):
     dateouverture : Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now())
     iduser : Mapped[int] = mapped_column(ForeignKey("user.id"), nullable=False, unique=True)
 
-    user: Mapped["User"] = relationship(back_populates="compte")
+    user: Mapped["User"] = relationship(back_populates="comptes")
