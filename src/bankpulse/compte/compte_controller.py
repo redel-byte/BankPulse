@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 
 from bankpulse.core.exceptions import (
@@ -12,6 +13,8 @@ from bankpulse.user.user_repository import UserRepository
 from .compte_repository import CompteRepository
 from .compte_schema import CompteRead, CompteStatusUpdate, CreateCompte
 from .compte_service import CompteService
+
+log = logging.getLogger(__name__)
 
 
 class CompteController(CompteService):
@@ -41,6 +44,7 @@ class CompteController(CompteService):
                 raise ConflictError("Account owner is blocked")
             account = self.repo.create(data, uuid4().hex)
             response = CompteRead.model_validate(account)
+        log.info("Account created account_id=%s", response.id)
         return response
 
     def change_status(self, compte_id: int, data: CompteStatusUpdate) -> CompteRead:
@@ -50,4 +54,5 @@ class CompteController(CompteService):
                 raise NotFoundError("Account not found")
             account = self.repo.update_status(account, data)
             response = CompteRead.model_validate(account)
+        log.info("Account status changed account_id=%s", response.id)
         return response

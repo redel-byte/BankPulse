@@ -1,8 +1,12 @@
+import logging
+
 from bankpulse.core.exceptions import NotFoundError
 
 from .role_repository import RoleRepository
 from .role_schema import RoleCreate, RoleRead
 from .role_service import RoleService
+
+log = logging.getLogger(__name__)
 
 
 class RoleController(RoleService):
@@ -22,4 +26,5 @@ class RoleController(RoleService):
         with self.repo.db.begin():
             role = self.repo.create(data)
             response = RoleRead.model_validate(role)
+        log.info("Role created role_id=%s", response.id)
         return response

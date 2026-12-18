@@ -347,3 +347,14 @@ Workflow proposé : **To Do → In Progress → Code Review → Testing → Done
 Livrables attendus : dépôt Git, README.md, `.env.example`, `alembic/`, diagramme de classes PlantUML. Les tests automatisés et la documentation OpenAPI font partie de la validation technique.
 
 Le bonus `AuditLog` conserve id, iduser, action, entite, identite, details, date pour les créations/modifications d'utilisateur, affectations, créations de compte et blocages/déblocages. Prévoir une écriture automatique atomique avec l'action auditée, sans secrets dans `details`.
+
+## Journalisation technique
+
+Les logs sont envoyés à la console et à `LOG_DIR/app.log` (par défaut `logs/app.log`).
+Configurer `LOG_LEVEL` avec `DEBUG`, `INFO` (défaut), `WARNING`, `ERROR` ou `CRITICAL`.
+Le fichier effectue une rotation à 5 Mio avec cinq sauvegardes. Le dossier doit être accessible en écriture.
+Les créations et modifications sont journalisées après validation de la transaction.
+Les rejets métier sont journalisés au niveau WARNING ; les erreurs inattendues au niveau ERROR,
+avec les emplacements de la trace mais sans les valeurs des exceptions (qui peuvent contenir des paramètres SQL).
+Les logs ne contiennent ni corps de requête, ni secrets, ni soldes ou montants.
+Ces fichiers techniques ne remplacent pas l’historique financier en base de données.

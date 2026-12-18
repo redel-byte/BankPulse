@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 
 from bankpulse.compte.compte_model import StatutCompte
@@ -11,6 +12,8 @@ from bankpulse.user.user_repository import UserRepository
 from .virement_repository import VirementRepository
 from .virement_schema import CreateVirement, VirementRead
 from .virement_service import VirementService
+
+log = logging.getLogger(__name__)
 
 
 class VirementController(VirementService):
@@ -54,6 +57,7 @@ class VirementController(VirementService):
             self.accounts.update_balance(source, source.solde - data.montant)
             self.accounts.update_balance(destination, destination.solde + data.montant)
             response = VirementRead.model_validate(detail)
+        log.info("Transfer committed transaction_id=%s", response.idtransaction)
         return response
 
     def get_virement(self, transaction_id: int) -> VirementRead:
