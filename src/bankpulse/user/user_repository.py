@@ -12,6 +12,10 @@ class UserRepository:
     def get_by_id(self, user_id: int):
         return self.db.get(User, user_id)
 
+    def get_for_update(self, user_id: int):
+        statement = select(User).where(User.id == user_id).with_for_update()
+        return self.db.scalar(statement)
+
     def get_by_email(self, email: str):
         return self.db.scalar(select(User).where(User.email == email))
 

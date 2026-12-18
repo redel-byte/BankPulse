@@ -1,5 +1,7 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
+from bankpulse.transaction.transaction_model import Transaction
 
 from .retrait_model import Retrait
 from .retrait_schema import CreateRetrait
@@ -27,3 +29,15 @@ class RetraitRepository:
         self.db.add(retrait)
         self.db.flush()
         return retrait
+
+    def total_between(self, compte_id: int, start, end):
+        statement = (
+            select(func.coalesce(func.sum(Transaction.montant), 0))
+            .join(Retrait, Retrait.idtransaction == Transaction.id)
+            .where(
+                Retrait.idcompte == compte_id,
+                Transaction.date >= start,
+                Transaction.date < end,
+            )
+        )
+        return self.db.scalar(statement)

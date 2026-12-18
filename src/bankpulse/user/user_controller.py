@@ -1,5 +1,4 @@
 from bankpulse.core.exceptions import (
-    ConflictError,
     InvalidReferenceError,
     NotFoundError,
 )
@@ -22,8 +21,6 @@ class UserController(UserService):
 
     def create_user(self, data: CreateUser) -> UserRead:
         with self.repo.db.begin():
-            if self.repo.get_by_email(str(data.email)) is not None:
-                raise ConflictError("Email already exists")
             if RoleRepository(self.repo.db).get_by_id(data.id_role) is None:
                 raise InvalidReferenceError("Role does not exist")
 
@@ -39,11 +36,6 @@ class UserController(UserService):
             user = self.repo.get_by_id(user_id)
             if user is None:
                 raise NotFoundError("User not found")
-
-            if data.email is not None:
-                existing_user = self.repo.get_by_email(str(data.email))
-                if existing_user is not None and existing_user.id != user.id:
-                    raise ConflictError("Email already exists")
 
             user_updated = self.repo.update(user=user, data=data)
             response = UserRead.model_validate(user_updated)

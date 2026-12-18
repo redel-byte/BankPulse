@@ -18,19 +18,13 @@ class UserService(ABC):
         pass
 
     @abstractmethod
-    def list_users(
-        self, offset: int = 0, limit: int = 20
-    ) -> list[UserRead]:
+    def list_users(self, offset: int = 0, limit: int = 20) -> list[UserRead]:
         pass
 
     @abstractmethod
-    def update_user(
-        self, user_id: int, data: UpdateUser
-    ) -> UserRead:
+    def update_user(self, user_id: int, data: UpdateUser) -> UserRead:
         pass
 
     @abstractmethod
-    def change_status(
-        self, user_id: int, data: UserStatusUpdate
-    ) -> UserRead:
+    def change_status(self, user_id: int, data: UserStatusUpdate) -> UserRead:
         pass
