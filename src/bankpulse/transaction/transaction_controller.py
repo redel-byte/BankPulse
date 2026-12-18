@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -19,6 +20,8 @@ from .transaction_model import Type
 from .transaction_repository import TransactionRepository
 from .transaction_schema import TransactionRead
 from .transaction_service import TransactionService
+
+log = logging.getLogger(__name__)
 
 
 class TransactionController(TransactionService):
@@ -68,6 +71,7 @@ class TransactionController(TransactionService):
             detail = self.depots.create(data, transaction.id)
             self.accounts.update_balance(account, account.solde + data.montant)
             response = DepotRead.model_validate(detail)
+        log.info("Deposit committed transaction_id=%s", response.id_transaction)
         return response
 
     def withdraw(self, data: CreateRetrait) -> RetraitRead:
@@ -96,6 +100,7 @@ class TransactionController(TransactionService):
             detail = self.retraits.create(data, transaction.id)
             self.accounts.update_balance(account, account.solde - data.montant)
             response = RetraitRead.model_validate(detail)
+        log.info("Withdrawal committed transaction_id=%s", response.idtransaction)
         return response
 
     def transfer(self, data: CreateVirement) -> VirementRead:
