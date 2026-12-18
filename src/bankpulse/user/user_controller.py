@@ -1,3 +1,5 @@
+import logging
+
 from bankpulse.core.exceptions import (
     InvalidReferenceError,
     NotFoundError,
@@ -14,6 +16,8 @@ from bankpulse.user.user_schema import (
 from .user_repository import UserRepository
 from .user_service import UserService
 
+log = logging.getLogger(__name__)
+
 
 class UserController(UserService):
     def __init__(self, repo: UserRepository) -> None:
@@ -29,6 +33,7 @@ class UserController(UserService):
                 password_hash=hash_password(data.password.get_secret_value()),
             )
             response = UserRead.model_validate(user)
+        log.info("User created user_id=%s", response.id)
         return response
 
     def update_user(self, user_id: int, data: UpdateUser) -> UserRead:
@@ -39,6 +44,7 @@ class UserController(UserService):
 
             user_updated = self.repo.update(user=user, data=data)
             response = UserRead.model_validate(user_updated)
+        log.info("User updated user_id=%s", response.id)
         return response
 
     def get_user(self, user_id: int) -> UserRead:
@@ -59,4 +65,5 @@ class UserController(UserService):
 
             user = self.repo.update_status(user=user, data=data)
             response = UserRead.model_validate(user)
+        log.info("User status changed user_id=%s", response.id)
         return response

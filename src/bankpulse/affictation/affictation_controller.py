@@ -1,3 +1,5 @@
+import logging
+
 from bankpulse.core.exceptions import (
     ConflictError,
     InvalidReferenceError,
@@ -10,6 +12,8 @@ from bankpulse.user.user_repository import UserRepository
 from .affictation_repository import AffectationRepository
 from .affictation_schema import AffectationRead, CreateAffectation, UpdateAffectation
 from .affictation_service import AffectationService
+
+log = logging.getLogger(__name__)
 
 
 class AffectationController(AffectationService):
@@ -48,6 +52,7 @@ class AffectationController(AffectationService):
             self.check_manager(data.idgestionnaire)
             record = self.repo.create(data)
             response = AffectationRead.model_validate(record)
+        log.info("Assignment created assignment_id=%s", response.id)
         return response
 
     def update_affectation(
@@ -60,4 +65,5 @@ class AffectationController(AffectationService):
             self.check_manager(data.idgestionnaire)
             record = self.repo.update(record, data)
             response = AffectationRead.model_validate(record)
+        log.info("Assignment updated assignment_id=%s", response.id)
         return response

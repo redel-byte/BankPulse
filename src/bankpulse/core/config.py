@@ -9,6 +9,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    log_level: str = Field(
+        default="INFO", pattern="^(DEBUG|INFO|WARNING|ERROR|CRITICAL)$"
+    )
+    log_dir: str = "logs"
+
     database_url: str = Field(repr=False)
 
 
