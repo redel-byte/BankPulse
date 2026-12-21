@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     log_dir: str = "logs"
 
     database_url: str = Field(repr=False)
+    jwt_secret_key: str | None = Field(default=None, repr=False)
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = Field(default=30, gt=0)
+    refresh_token_expire_minutes: int = Field(default=10080, gt=0)
 
 
 settings = Settings()
