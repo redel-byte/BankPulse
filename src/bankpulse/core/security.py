@@ -14,7 +14,7 @@ def _secret_key() -> str:
     return settings.jwt_secret_key
 
 
-def create_access_token(user_id: int, login:bool=True) -> dict[str, str]:
+def create_access_token(user_id: int, login: bool = True) -> dict[str, str]:
     now = datetime.now(UTC)
     secret = _secret_key()
     refresh_payload = {
@@ -23,23 +23,22 @@ def create_access_token(user_id: int, login:bool=True) -> dict[str, str]:
         "type": "refresh",
     }
 
-    if not login:
-        return  jwt.encode(refresh_payload, secret, algorithm=settings.algorithm), #type: ignore
-
     access_payload = {
         "sub": str(user_id),
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
         "type": "access",
     }
 
-    return {
+    tokens = {
         "access_token": jwt.encode(
             access_payload, secret, algorithm=settings.algorithm
         ),
-        "refresh_token": jwt.encode(
-            refresh_payload, secret, algorithm=settings.algorithm
-        ),
     }
+    if login:
+        tokens["refresh_token"] = jwt.encode(
+            refresh_payload, secret, algorithm=settings.algorithm
+        )
+    return tokens
 
 
 def verify_token(token: str, token_type: str) -> dict:

@@ -5,7 +5,12 @@ from bankpulse.core.security import create_access_token, verify_token
 from bankpulse.user.user_model import UserStatus
 from bankpulse.user.user_repository import UserRepository
 
-from .auth_schema import LoginSchema, TokenResponse, RefreshTokenRequist, RefreshTokenResponse
+from .auth_schema import (
+    LoginSchema,
+    RefreshTokenRequist,
+    RefreshTokenResponse,
+    TokenResponse,
+)
 
 
 class Auth:
@@ -26,15 +31,27 @@ class Auth:
         if user.status != UserStatus.ACTIF:
             raise HTTPException(status_code=403, detail="User is blocked.")
         return TokenResponse(**create_access_token(user.id))
-    
+
     def GenerateRefreshToken(self, token: RefreshTokenRequist) -> RefreshTokenResponse:
         try:
-            pyload = verify_token(token=token.refresh_token, token_type=token.token_type)
-            user_id = pyload.get("sub")
-            if not user_id:
-                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, )
-            return RefreshTokenResponse.model_validate(create_access_token(user_id=user_id, login=False))
-        except ValueError:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                          detail="Session espired",
-                          )
+            payload = verify_token(token=token.refresh_token, token_type="refresh")
+            user_id = int(payload["sub"])
+        except (ValueError, TypeError, KeyError) as error:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired refresh token.",
+                headers={"WWW-Authenticate": "Bearer"},
+            ) from error
+
+        user = self.repo.get_by_id(user_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired refresh token.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        if user.status != UserStatus.ACTIF:
+            raise HTTPException(status_code=403, detail="User is blocked.")
+        return RefreshTokenResponse.model_validate(
+            create_access_token(user_id=user.id, login=False)
+        )
