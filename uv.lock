@@ -129,7 +129,6 @@ dependencies = [
     { name = "pydantic", extra = ["email"] },
     { name = "pydantic-settings" },
     { name = "pyjwt" },
-    { name = "pytest" },
     { name = "sqlalchemy" },
 ]
 
@@ -150,7 +149,6 @@ requires-dist = [
     { name = "pydantic", extras = ["email"], specifier = ">=2,<3" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "pyjwt", specifier = ">=2.15.1" },
-    { name = "pytest", specifier = ">=9.2.0" },
     { name = "sqlalchemy", specifier = ">=2,<3" },
 ]
 
