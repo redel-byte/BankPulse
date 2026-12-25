@@ -15,7 +15,6 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_auth_db() -> Generator[Session, None, None]:
-    """Keep authentication reads separate from controller-owned transactions."""
     yield from get_db()
 
 

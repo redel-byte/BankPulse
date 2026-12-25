@@ -5,8 +5,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 from bankpulse.affictation.affictation_router import router as affectation_router
-from bankpulse.compte.compte_router import router as compte_router
+from bankpulse.assistente.assistant_router import router as assistant_router
 from bankpulse.auth.auth_router import router as auth_router
+from bankpulse.compte.compte_router import router as compte_router
 from bankpulse.core.config import settings
 from bankpulse.core.exceptions import (
     ConflictError,
@@ -26,6 +27,7 @@ log = logging.getLogger(__name__)
 
 app = FastAPI(title="BankPulse")
 app.include_router(auth_router)
+app.include_router(assistant_router)
 app.include_router(user_router)
 app.include_router(role_router)
 app.include_router(affectation_router)

@@ -358,3 +358,18 @@ Les rejets métier sont journalisés au niveau WARNING ; les erreurs inattendues
 avec les emplacements de la trace mais sans les valeurs des exceptions (qui peuvent contenir des paramètres SQL).
 Les logs ne contiennent ni corps de requête, ni secrets, ni soldes ou montants.
 Ces fichiers techniques ne remplacent pas l’historique financier en base de données.
+
+## Assistant bancaire
+
+`POST /assistant/chat` est accessible aux utilisateurs actifs authentifiés
+(`CLIENT`, `GESTIONNAIRE`, `ADMIN`) avec un jeton Bearer.
+Envoyer `{"question": "Comment fonctionne un compte épargne ?"}` ; la réponse
+est `{"answer": "..."}`. La question doit contenir de 3 à 1000 caractères après
+suppression des espaces de début et de fin. Les champs supplémentaires sont refusés.
+
+Configurer `API_URL` (URL complète du endpoint de chat compatible OpenAI),
+`API_KEY` et `MODEL` dans `.env`, selon `.env.example`.
+Sans configuration, cet endpoint renvoie `503` ; le reste de l'application reste
+disponible. Une erreur réseau, HTTP ou une réponse fournisseur invalide renvoie
+`502` sans exposer les détails du fournisseur. L'assistant fournit des informations
+générales ; il ne dispose d'aucun outil pour consulter les comptes ou exécuter des opérations.

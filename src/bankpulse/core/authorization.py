@@ -1,5 +1,3 @@
-"""Resource authorization for the HTTP API, using the authentication read session."""
-
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
